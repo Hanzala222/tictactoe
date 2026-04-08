@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Tic Tac Toe | Classic Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Roboto, 'Poppins', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* game container */
+    .game-container {
+      background: rgba(22, 34, 48, 0.7);
+      backdrop-filter: blur(2px);
+      border-radius: 64px;
+      padding: 25px 20px 30px 20px;
+      box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      transition: all 0.2s;
+    }
+
+    .game-panel {
+      background: #1e2f3c;
+      border-radius: 48px;
+      padding: 20px;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    /* header & status */
+    .status-area {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .turn-indicator {
+      background: #0f1a21;
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      padding: 10px 28px;
+      border-radius: 60px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 5px 10px rgba(0,0,0,0.2);
+    }
+
+    .player-badge {
+      font-size: 1.5rem;
+      font-weight: bold;
+      background: #2c4353;
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: #eef4ff;
+      letter-spacing: 1px;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 0 2px #ffffff40, 0 2px 4px black;
+    }
+
+    .player-badge.active {
+      background: #f5a623;
+      color: #1e2f2f;
+      box-shadow: 0 0 12px #ffb347;
+      text-shadow: 0 1px 0 white;
+    }
+
+    .status-message {
+      background: #071218;
+      margin-top: 15px;
+      padding: 10px 18px;
+      border-radius: 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #c0e0ff;
+      display: inline-block;
+      width: auto;
+      min-width: 180px;
+      letter-spacing: 0.5px;
+    }
+
+    /* game board grid */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      background: #0c1920;
+      padding: 20px;
+      border-radius: 48px;
+      margin-bottom: 20px;
+      box-shadow: inset 0 0 0 2px #2c4b5e, 0 12px 28px black;
+    }
+
+    .cell {
+      background: #223e4c;
+      width: 90px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      font-weight: 800;
+      font-family: 'Segoe UI', 'Poppins', monospace;
+      border-radius: 28px;
+      cursor: pointer;
+      transition: 0.1s linear;
+      box-shadow: inset 0 -3px 0 #0f1f28, 0 6px 12px rgba(0, 0, 0, 0.3);
+      color: #f0fcff;
+      text-shadow: 2px 2px 0 #0a1a22;
+    }
+
+    .cell.X {
+      color: #6ee7ff;
+      text-shadow: 0 0 6px #00c8ff;
+    }
+
+    .cell.O {
+      color: #ffbc6e;
+      text-shadow: 0 0 6px #ff9f2e;
+    }
+
+    .cell:active {
+      transform: scale(0.96);
+    }
+
+    /* disabled cell style */
+    .cell.disabled {
+      cursor: default;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 2px);
+    }
+
+    /* reset button */
+    .reset-btn {
+      background: #f0542e;
+      border: none;
+      font-size: 1.3rem;
+      font-weight: bold;
+      padding: 12px 28px;
+      border-radius: 50px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 0 #882c12;
+      font-family: inherit;
+      letter-spacing: 1px;
+    }
+
+    .reset-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #882c12;
+    }
+
+    /* win highlight effect */
+    .cell.win-highlight {
+      background: #f5b042;
+      color: #1e2a2f;
+      box-shadow: 0 0 0 2px gold, 0 0 0 5px #ffd966;
+      transform: scale(1.01);
+      text-shadow: none;
+    }
+
+    /* responsive design */
+    @media (max-width: 480px) {
+      .board {
+        gap: 10px;
+        padding: 15px;
+      }
+      .cell {
+        width: 75px;
+        height: 75px;
+        font-size: 2.8rem;
+        border-radius: 20px;
+      }
+      .player-badge {
+        font-size: 1.2rem;
+        padding: 5px 15px;
+      }
+      .turn-indicator {
+        gap: 8px;
+        padding: 8px 20px;
+      }
+      .status-message {
+        font-size: 0.95rem;
+      }
+      .reset-btn {
+        font-size: 1.1rem;
+        padding: 10px 22px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .cell {
+        width: 65px;
+        height: 65px;
+        font-size: 2.4rem;
+      }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      margin-top: 12px;
+      color: #6f95aa;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="game-panel">
+    <div class="status-area">
+      <div class="turn-indicator">
+        <div class="player-badge" id="playerXBadge">❌ X</div>
+        <div class="player-badge" id="playerOBadge">⭕ O</div>
+      </div>
+      <div class="status-message" id="statusMsg">Player X's turn</div>
+    </div>
+
+    <!-- 3x3 game grid -->
+    <div class="board" id="board">
+      <!-- 9 cells will be generated dynamically -->
+    </div>
+
+    <button class="reset-btn" id="resetBtn">⟳ New Game</button>
+    <footer>✨ Classic Tic Tac Toe | Click any cell</footer>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- Game State ----------
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';       // X always starts
+    let gameActive = true;
+    let winnerInfo = null;          // { winner: 'X' or 'O', winCombo: [indexes] }
+    
+    // DOM Elements
+    const boardContainer = document.getElementById('board');
+    const statusMsgDiv = document.getElementById('statusMsg');
+    const resetBtn = document.getElementById('resetBtn');
+    const playerXBadge = document.getElementById('playerXBadge');
+    const playerOBadge = document.getElementById('playerOBadge');
+    
+    // Winning combinations (8 lines)
+    const winPatterns = [
+      [0, 1, 2], // top row
+      [3, 4, 5], // middle row
+      [6, 7, 8], // bottom row
+      [0, 3, 6], // left column
+      [1, 4, 7], // middle column
+      [2, 5, 8], // right column
+      [0, 4, 8], // main diagonal
+      [2, 4, 6]  // anti diagonal
+    ];
+    
+    // Helper: update UI turn badges + status message
+    function updateUIForTurn() {
+      if (!gameActive) return;
+      
+      // highlight active player badge
+      if (currentPlayer === 'X') {
+        playerXBadge.classList.add('active');
+        playerOBadge.classList.remove('active');
+        statusMsgDiv.innerText = "❌ Player X's turn";
+      } else {
+        playerOBadge.classList.add('active');
+        playerXBadge.classList.remove('active');
+        statusMsgDiv.innerText = "⭕ Player O's turn";
+      }
+    }
+    
+    // Display win or draw message, remove turn highlights if game ended
+    function setGameEndMessage(winner, isDraw = false) {
+      if (isDraw) {
+        statusMsgDiv.innerText = "🤝 It's a Draw! 🤝";
+        // remove both active badges because game ended
+        playerXBadge.classList.remove('active');
+        playerOBadge.classList.remove('active');
+      } else if (winner === 'X') {
+        statusMsgDiv.innerText = "🎉❌ Player X Wins! 🎉";
+        playerXBadge.classList.add('active');
+        playerOBadge.classList.remove('active');
+      } else if (winner === 'O') {
+        statusMsgDiv.innerText = "🎉⭕ Player O Wins! 🎉";
+        playerOBadge.classList.add('active');
+        playerXBadge.classList.remove('active');
+      }
+    }
+    
+    // Clear any win highlights from cells
+    function clearWinHighlights() {
+      const allCells = document.querySelectorAll('.cell');
+      allCells.forEach(cell => {
+        cell.classList.remove('win-highlight');
+      });
+    }
+    
+    // Apply win highlights to winning combo cells
+    function highlightWinningCells(winCombo) {
+      if (!winCombo) return;
+      const cells = document.querySelectorAll('.cell');
+      winCombo.forEach(index => {
+        if (cells[index]) {
+          cells[index].classList.add('win-highlight');
+        }
+      });
+    }
+    
+    // Check win or draw after each move
+    function checkGameStatus() {
+      // Check for win
+      for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          // We have a winner
+          const winner = board[a];
+          gameActive = false;
+          winnerInfo = { winner: winner, winCombo: pattern };
+          setGameEndMessage(winner, false);
+          highlightWinningCells(pattern);
+          return; // game ended, do not check draw
+        }
+      }
+      
+      // Check for draw: if all cells are non-empty and no winner
+      const isBoardFull = board.every(cell => cell !== '');
+      if (isBoardFull) {
+        gameActive = false;
+        winnerInfo = null;
+        setGameEndMessage(null, true);
+        return;
+      }
+      
+      // Game still active, update turn UI
+      updateUIForTurn();
+    }
+    
+    // Render entire board from state array
+    function renderBoard() {
+      if (!boardContainer) return;
+      const cellsElements = document.querySelectorAll('.cell');
+      for (let i = 0; i < 9; i++) {
+        const mark = board[i];
+        const cellDiv = cellsElements[i];
+        if (cellDiv) {
+          cellDiv.innerText = mark;
+          // update class for styling X / O
+          if (mark === 'X') {
+            cellDiv.classList.add('X');
+            cellDiv.classList.remove('O');
+          } else if (mark === 'O') {
+            cellDiv.classList.add('O');
+            cellDiv.classList.remove('X');
+          } else {
+            cellDiv.classList.remove('X', 'O');
+          }
+          
+          // disable pointer-events style if cell is filled OR game not active
+          if (mark !== '' || !gameActive) {
+            cellDiv.classList.add('disabled');
+          } else {
+            cellDiv.classList.remove('disabled');
+          }
+        }
+      }
+    }
+    
+    // Main move handler
+    function handleCellClick(index) {
+      // Validation
+      if (!gameActive) return;
+      if (board[index] !== '') return;
+      
+      // Apply move
+      board[index] = currentPlayer;
+      
+      // Re-render board with new mark
+      renderBoard();
+      
+      // Check win/draw after move
+      checkGameStatus();
+      
+      // If game is still active after check, switch player
+      if (gameActive) {
+        // switch turn
+        currentPlayer = (currentPlayer === 'X') ? 'O' : 'X';
+        updateUIForTurn();
+        // re-render to ensure disabled states are consistent (no change but just to be safe)
+        renderBoard();
+      } else {
+        // game ended: make sure board is disabled visually
+        renderBoard();
+      }
+    }
+    
+    // Create fresh board grid, attach event listeners
+    function createBoardUI() {
+      boardContainer.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        // data attribute for index
+        cell.setAttribute('data-index', i);
+        cell.innerText = '';   // initially empty
+        cell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(cell.getAttribute('data-index'), 10);
+          handleCellClick(idx);
+        });
+        boardContainer.appendChild(cell);
+      }
+    }
+    
+    // Full game reset: clear board, set initial state, remove highlights, reset turn
+    function resetGame() {
+      // reset state arrays
+      board = ['', '', '', '', '', '', '', '', ''];
+      currentPlayer = 'X';        // X always starts
+      gameActive = true;
+      winnerInfo = null;
+      
+      // remove any win highlights from previous game
+      clearWinHighlights();
+      
+      // re-render UI board
+      renderBoard();
+      
+      // update badges and status text
+      playerXBadge.classList.add('active');
+      playerOBadge.classList.remove('active');
+      statusMsgDiv.innerText = "❌ Player X's turn";
+      
+      // ensure all cells are clickable and not disabled
+      const allCells = document.querySelectorAll('.cell');
+      allCells.forEach(cell => {
+        cell.classList.remove('disabled', 'win-highlight', 'X', 'O');
+        cell.innerText = '';
+      });
+      // re-render safe
+      renderBoard();
+    }
+    
+    // Initial load / reset after dynamic creation
+    function initGame() {
+      createBoardUI();
+      resetGame();   // sets active, board, highlights etc
+    }
+    
+    // Attach reset button listener
+    resetBtn.addEventListener('click', () => {
+      resetGame();
+    });
+    
+    // start everything
+    initGame();
+  })();
+</script>
+</body>
+</html>
